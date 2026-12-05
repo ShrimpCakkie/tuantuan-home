@@ -1,0 +1,158 @@
+import { X } from "lucide-react"
+import { useLayoutEffect, useRef, useState } from "react"
+import { assetUrl, EventTime } from "./components.jsx"
+import { EventTags, FavoriteButton, seatLabel } from "./event-card.jsx"
+
+function EventComments({ comments, onComment }) {
+  const [draft, setDraft] = useState("")
+
+  function submitComment(event) {
+    event.preventDefault()
+    const input = event.currentTarget.elements.comment
+    const text = draft.trim()
+    if (!text) {
+      input.setCustomValidity("请输入评论内容")
+      input.reportValidity()
+      return
+    }
+    onComment(text)
+    setDraft("")
+    input.focus()
+  }
+
+  return (
+    <section className="discover-comments" aria-labelledby="discover-comments-title">
+      <h3 id="discover-comments-title">活动评论</h3>
+      <div className="discover-comment-list" aria-live="polite">
+        {comments.length ? comments.map((comment, index) => (
+          <p className="discover-comment" key={index}>{comment}</p>
+        )) : <p>暂无评论，来分享第一条吧。</p>}
+      </div>
+      <form onSubmit={submitComment}>
+        <label htmlFor="discover-comment">写评论</label>
+        <textarea
+          id="discover-comment"
+          name="comment"
+          rows={3}
+          maxLength={300}
+          required
+          placeholder="分享你的想法…"
+          value={draft}
+          onChange={(event) => {
+            event.target.setCustomValidity("")
+            setDraft(event.target.value)
+          }}
+        />
+        <button className="discover-primary" type="submit">发表评论</button>
+      </form>
+    </section>
+  )
+}
+
+export function DiscoverDetail({
+  event, saved, registered, status, remaining, comments, onClose, onFavorite, onRegistration, onComment,
+}) {
+  const dialog = useRef(null)
+  const close = useRef(null)
+  const keep = useRef(null)
+  const register = useRef(null)
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const [message, setMessage] = useState("")
+
+  useLayoutEffect(() => {
+    dialog.current.showModal()
+    close.current.focus({ preventScroll: true })
+  }, [])
+
+  useLayoutEffect(() => {
+    if (confirmCancel) keep.current.focus({ preventScroll: true })
+  }, [confirmCancel])
+
+  const { title, schedule, coverImage, venue, department, summary, description, creditNotes } = event
+  const actionLabel = registered ? "取消报名" : remaining === 0 ? "已满" : status === "报名中" ? "报名" : status
+  const canSignUp = status === "报名中" && remaining > 0
+
+  function updateRegistration(isRegistered) {
+    if (onRegistration(isRegistered)) {
+      setMessage(isRegistered ? "已报名（本地演示）" : "已取消报名")
+    } else {
+      setMessage("当前报名状态已变化")
+    }
+    setConfirmCancel(false)
+    register.current.focus({ preventScroll: true })
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className="discover-detail"
+      aria-labelledby="discover-detail-title"
+      onClose={onClose}
+    >
+      <button ref={close} className="discover-close" type="button" aria-label="关闭详情" onClick={() => dialog.current.close()}>
+        <X size={21} aria-hidden="true" />
+      </button>
+
+      <div className="discover-detail-scroll">
+        <img
+          className="discover-detail-cover"
+          src={assetUrl(coverImage.src)}
+          width={coverImage.width}
+          height={coverImage.height}
+          alt={coverImage.alt}
+        />
+        <div className="discover-detail-body">
+          <EventTags event={event} />
+          <h2 id="discover-detail-title">{title}</h2>
+          <dl className="discover-facts">
+            <div><dt>活动时间</dt><dd><EventTime schedule={schedule} showDate /></dd></div>
+            <div><dt>活动地点</dt><dd>{venue}</dd></div>
+            <div><dt>举办单位</dt><dd>{department}</dd></div>
+          </dl>
+          <section aria-labelledby="discover-intro-title">
+            <h3 id="discover-intro-title">活动介绍</h3>
+            <p>{summary}</p>
+            {description && description !== summary && <p>{description}</p>}
+          </section>
+          {creditNotes && (
+            <section>
+              <h3>学时说明</h3>
+              <p>{creditNotes}</p>
+            </section>
+          )}
+          <EventComments comments={comments} onComment={onComment} />
+        </div>
+      </div>
+
+      {confirmCancel && (
+        <div className="discover-cancel-registration">
+          <p>确定取消报名吗？</p>
+          <div>
+            <button ref={keep} type="button" className="discover-secondary" onClick={() => {
+              setConfirmCancel(false)
+              register.current.focus({ preventScroll: true })
+            }}>
+              保留报名
+            </button>
+            <button className="discover-primary" type="button" onClick={() => updateRegistration(false)}>确认取消</button>
+          </div>
+        </div>
+      )}
+
+      <footer className="discover-detail-footer">
+        <FavoriteButton className="discover-detail-heart" title={title} saved={saved} onToggle={onFavorite} />
+        <strong className="remaining-seats">{seatLabel(remaining)}</strong>
+        <button
+          ref={register}
+          className="discover-primary"
+          type="button"
+          disabled={!registered && !canSignUp}
+          onClick={() => registered ? setConfirmCancel(true) : updateRegistration(true)}
+        >
+          {actionLabel}
+        </button>
+        <p className="discover-registration-message" role="status">{message}</p>
+      </footer>
+    </dialog>
+  )
+}
