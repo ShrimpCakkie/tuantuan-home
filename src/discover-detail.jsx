@@ -1,6 +1,6 @@
-import { X } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 import { assetUrl, EventTime } from "./components.jsx"
+import { DetailDialog } from "./detail-dialog.jsx"
 import { EventTags, FavoriteButton, seatLabel } from "./event-card.jsx"
 
 function EventComments({ comments, onComment }) {
@@ -52,17 +52,10 @@ function EventComments({ comments, onComment }) {
 export function DiscoverDetail({
   event, saved, registered, status, remaining, comments, onClose, onFavorite, onRegistration, onComment,
 }) {
-  const dialog = useRef(null)
-  const close = useRef(null)
   const keep = useRef(null)
   const register = useRef(null)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [message, setMessage] = useState("")
-
-  useLayoutEffect(() => {
-    dialog.current.showModal()
-    close.current.focus({ preventScroll: true })
-  }, [])
 
   useLayoutEffect(() => {
     if (confirmCancel) keep.current.focus({ preventScroll: true })
@@ -83,16 +76,7 @@ export function DiscoverDetail({
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className="discover-detail"
-      aria-labelledby="discover-detail-title"
-      onClose={onClose}
-    >
-      <button ref={close} className="discover-close" type="button" aria-label="关闭详情" onClick={() => dialog.current.close()}>
-        <X size={21} aria-hidden="true" />
-      </button>
-
+    <DetailDialog labelledBy="discover-detail-title" onClose={onClose}>
       <div className="discover-detail-scroll">
         <img
           className="discover-detail-cover"
@@ -153,6 +137,6 @@ export function DiscoverDetail({
         </button>
         <p className="discover-registration-message" role="status">{message}</p>
       </footer>
-    </dialog>
+    </DetailDialog>
   )
 }

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import "./discover.css"
 import { assetUrl } from "./components.jsx"
 import { recentLimit } from "./discover-activity.js"
 import { eventStatus, filterEvents, previewRecentIds } from "./discover-data.js"
 import { DiscoverFilters, DiscoverSearch } from "./discover-controls.jsx"
 import { DiscoverDetail } from "./discover-detail.jsx"
+import { useDetailSelection } from "./detail-dialog.jsx"
 import { EventCard } from "./event-card.jsx"
 import { remainingSeats } from "./home-data.js"
 
@@ -34,8 +35,7 @@ function RecentEvents({ events, onOpen }) {
 export function DiscoverPage({ events, activity, onActivityChange, filters, onFilterChange }) {
   const eventsById = new Map(events.map((event) => [event.id, event]))
   const [now, setNow] = useState(Date.now)
-  const [detailId, setDetailId] = useState(null)
-  const returnTo = useRef(null)
+  const [detailId, showDetail, closeDetail] = useDetailSelection()
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000)
@@ -43,23 +43,11 @@ export function DiscoverPage({ events, activity, onActivityChange, filters, onFi
   }, [])
 
   function openDetail(id, button) {
-    returnTo.current = { button, scrollTop: window.scrollY }
     onActivityChange((previous) => ({
       ...previous,
       recent: [id, ...previous.recent.filter((eventId) => eventId !== id)].slice(0, recentLimit),
     }))
-    setDetailId(id)
-  }
-
-  function closeDetail() {
-    const previous = returnTo.current
-    setDetailId(null)
-    window.requestAnimationFrame(() => {
-      if (previous?.button.isConnected) {
-        window.scrollTo(0, previous.scrollTop)
-        previous.button.focus({ preventScroll: true })
-      }
-    })
+    showDetail(id, button)
   }
 
   function toggleFavorite(id) {

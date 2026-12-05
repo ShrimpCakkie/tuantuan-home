@@ -31,20 +31,22 @@ export function FavoriteButton({ title, saved, onToggle, className }) {
   )
 }
 
-export function EventCard({ event, remaining = remainingSeats(event), saved, status, registered, onOpen, onToggleFavorite, preview = false }) {
+export function EventCard({ event, remaining = remainingSeats(event), saved, status, registered, onOpen, onToggleFavorite, preview = false, coverFallback }) {
   const { id, title, schedule, venue, department, coverImage } = event
 
   return (
     <article className={onOpen ? "popular-card discover-event-card" : "popular-card"} data-event={id}>
       <div className="popular-poster">
-        <img
-          src={assetUrl(coverImage.src)}
-          width={coverImage.width}
-          height={coverImage.height}
-          alt={coverImage.alt}
-          loading="lazy"
-          decoding="async"
-        />
+        {coverImage ? (
+          <img
+            src={assetUrl(coverImage.src)}
+            width={coverImage.width}
+            height={coverImage.height}
+            alt={coverImage.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : coverFallback}
         {!preview && (onToggleFavorite ? (
           <FavoriteButton className="popular-heart" title={title} saved={saved} onToggle={onToggleFavorite} />
         ) : (

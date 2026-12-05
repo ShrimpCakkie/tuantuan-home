@@ -9,7 +9,9 @@ const periods = [
   ["any", "不限"],
 ]
 
-export function DiscoverSearch({ query, onChange }) {
+export function DiscoverSearch({
+  query, onChange, label = "搜索活动", placeholder = "搜索活动、社团或地点",
+}) {
   const input = useRef(null)
 
   return (
@@ -19,8 +21,8 @@ export function DiscoverSearch({ query, onChange }) {
         ref={input}
         type="search"
         value={query}
-        aria-label="搜索活动"
-        placeholder="搜索活动、社团或地点"
+        aria-label={label}
+        placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
       />
       {query && (
