@@ -41,7 +41,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 550;
   cursor: pointer;
 }
@@ -53,13 +53,13 @@
   border-radius: 999px;
   background: var(--space-muted-blue);
   color: #0644db;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
 }
 
 .space-unread {
   color: #a5213b;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -143,7 +143,7 @@
 }
 
 .space-row-copy strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 750;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -151,7 +151,7 @@
 
 .space-row-copy > span {
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -174,7 +174,7 @@
 .space-message-list .space-row-copy > .space-notice-text {
   display: block;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 0.84375rem;
 }
 
 .space-message-dot {
@@ -198,7 +198,7 @@
 
 .space-month-count {
   color: var(--secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   white-space: nowrap;
 }
 
@@ -214,7 +214,7 @@
 }
 
 .space-calendar-month strong {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -238,7 +238,7 @@
   place-items: center;
   min-height: 24px;
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .space-calendar-day {
@@ -252,7 +252,7 @@
   border-radius: 9px;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -297,7 +297,7 @@
   gap: 7px 16px;
   margin-block-end: 9px;
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -308,7 +308,7 @@
   margin-block: 18px 7px;
   padding-block-start: 14px;
   border-block-start: 1px solid #e3e7ef;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 780;
 }
 
@@ -328,7 +328,7 @@
 .space-empty {
   padding: 15px 10px;
   color: var(--secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -343,8 +343,8 @@
   text-align: center;
 }
 
-.space-club-card .space-row-copy strong { font-size: 12px; }
-.space-club-card .space-row-copy > span { font-size: 11px; }
+.space-club-card .space-row-copy strong { font-size: 0.75rem; }
+.space-club-card .space-row-copy > span { font-size: 0.6875rem; }
 
 .space-info-card { padding: 14px; }
 
@@ -355,11 +355,11 @@
 }
 
 .space-info-card section { margin-block-start: 17px; }
-.space-info-card h3 { margin-block-end: 5px; font-size: 15px; }
+.space-info-card h3 { margin-block-end: 5px; font-size: 0.9375rem; }
 
 .space-info-card p, .space-detail-facts {
   color: var(--secondary);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -386,10 +386,10 @@
   border-radius: 10px;
   padding: 9px 11px;
   background: var(--surface);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
-.space-club-agenda p { font-size: 12px; }
+.space-club-agenda p { font-size: 0.75rem; }
 
 .space-event-cover {
   width: 100%;
@@ -416,7 +416,7 @@
   padding: 10px;
   border-radius: 10px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .space-detail-facts div {
@@ -441,7 +441,7 @@
 .space-chat-note {
   color: var(--secondary);
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .space-chat-history {
@@ -467,7 +467,7 @@
   border-radius: 12px;
   padding: 8px 11px;
   background: var(--surface);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -507,7 +507,7 @@
   padding: 6px 10px;
   color: white;
   background: var(--blue);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -538,10 +538,10 @@
   justify-content: space-between;
   padding-block-end: 8px;
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
-.space-map-preview-title strong { font-size: 14px; color: var(--ink); }
+.space-map-preview-title strong { font-size: 0.875rem; color: var(--ink); }
 .space-map-preview-title svg { color: var(--blue); }
 
 .space-map-drawing {
@@ -594,7 +594,7 @@
   margin: max(18px, calc(env(safe-area-inset-top) + 10px)) var(--space-gutter) 0;
 }
 
-.space-map-toolbar h1 { font-size: 18px; }
+.space-map-toolbar h1 { font-size: 1.125rem; }
 
 .space-map-toolbar .space-icon-button {
   width: 36px;
@@ -604,7 +604,7 @@
 
 .space-map-date {
   color: #404854;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -686,7 +686,7 @@ button.space-map-photo {
 
 .space-map-event h2 {
   margin-block: 0 3px;
-  font-size: 16px;
+  font-size: 1rem;
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
@@ -697,7 +697,7 @@ button.space-map-photo {
   justify-content: center;
   gap: 4px;
   color: #404854;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

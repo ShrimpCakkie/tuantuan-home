@@ -20,7 +20,7 @@
 }
 
 .assistant-header h1 {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 780;
   line-height: 1.25;
 }
@@ -51,7 +51,7 @@
 
 .assistant-transcript h2 {
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.5;
 }
@@ -71,7 +71,7 @@
   max-width: 92%;
   padding: 9px 12px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -127,7 +127,7 @@
   padding: 7px 11px;
   background: #f9fbff;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .assistant-composer input::placeholder { color: #52668e; }

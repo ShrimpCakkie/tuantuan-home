@@ -255,7 +255,6 @@ export function ProfilePage({ hash, navigate, state }) {
   const gated = !state.signedIn && isProtected
   const view = gated ? "hub" : requested
   const title = titles[view] ?? page.title
-  const display = state.signedIn ? state.settings : {}
 
   useLayoutEffect(() => {
     document.title = `${title} · 交大团团`
@@ -316,11 +315,6 @@ export function ProfilePage({ hash, navigate, state }) {
       ref={main}
       id="profile-content"
       className="home inset-section profile-page"
-      data-text-size={display.textSize}
-      data-contrast={display.contrast || undefined}
-      data-focus={display.focus || undefined}
-      data-motion={display.motion || undefined}
-      data-spacing={display.readableSpacing || undefined}
       aria-labelledby="profile-title"
       tabIndex={-1}
     >
@@ -337,6 +331,7 @@ export function ProfilePage({ hash, navigate, state }) {
         </header>
       )}
       {content}
+      {state.signedIn && state.syncStatus && <p className="profile-status" role="status">{state.syncStatus}</p>}
     </main>
   )
 }

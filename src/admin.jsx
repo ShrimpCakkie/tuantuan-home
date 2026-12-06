@@ -1,6 +1,7 @@
 import { Download } from "lucide-react"
 import { useState } from "react"
 import { EventTime } from "./components.jsx"
+import { noticesEnabled, useAppSettings } from "./app-settings.js"
 import { useDetailSelection } from "./detail-dialog.jsx"
 import { DiscoverSearch } from "./discover-controls.jsx"
 import { remainingSeats } from "./home-data.js"
@@ -113,6 +114,10 @@ function AccountSummary({ account }) {
 }
 
 function AdminAccounts({ profiles }) {
+  const settings = useAppSettings()
+  const cutoff = Date.now() - Number(settings.auditPeriod ?? 7) * 86_400_000
+  const changes = Object.entries(profiles).filter(([, { profileUpdatedAt }]) => Date.parse(profileUpdatedAt) >= cutoff)
+    .sort(([, left], [, right]) => right.profileUpdatedAt.localeCompare(left.profileUpdatedAt))
   const [query, setQuery] = useState("")
   const [roleFilter, setRoleFilter] = useState("")
   const [detail, openDetail, closeDetail] = useDetailSelection()
@@ -161,6 +166,16 @@ function AdminAccounts({ profiles }) {
             ))}
           </ul>
         ) : <p className="management-empty" role="status">暂无匹配账号</p>}
+      </section>
+      <section className="management-section">
+        <h2>账号资料变更 · 最近 {settings.auditPeriod ?? 7} 天</h2>
+        {settings.accountChanges && changes.length > 0 && noticesEnabled(settings) &&
+          <p className="management-meta" role="status">此范围内有 {changes.length} 个账号更新了资料。</p>}
+        {changes.length ? <ul className="management-list">
+          {changes.map(([id, record]) => <li className="management-record" key={id}>
+            {record.profile.displayName} · <ManagementTime value={record.profileUpdatedAt} />
+          </li>)}
+        </ul> : <p className="management-meta">暂无资料变更</p>}
       </section>
       {detail && (
         <ManagementDialog title={`分配角色 · ${detail.name}`} onClose={closeDetail}>

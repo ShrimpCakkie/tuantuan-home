@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { readDemoState, writeDemoState } from "./demo-api.js"
 import { photographyGreeting, photographyReply, spaceNotices } from "./space-data.js"
 
 const noticePrefix = "club.notice."
@@ -23,6 +24,33 @@ function readMessages() {
 
 export function useSpaceMessages() {
   const [state, setState] = useState(readMessages)
+  const current = useRef(state)
+  const changed = useRef(false)
+
+  function replace(next) {
+    current.current = next
+    setState(next)
+  }
+
+  useEffect(() => {
+    let active = true
+    readDemoState().then(({ student }) => {
+      const saved = student?.messages
+      if (active && !changed.current && Array.isArray(saved?.read) && Array.isArray(saved?.messages) &&
+          saved.messages.length && saved.messages.every((item) => typeof item?.text === "string" && typeof item.mine === "boolean")) {
+        replace({ read: spaceNotices.map(({ id }) => id).filter((id) => saved.read.includes(id)), messages: saved.messages })
+      }
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
+
+  function update(transform) {
+    const next = transform(current.current)
+    if (next === current.current) return
+    changed.current = true
+    replace(next)
+    writeDemoState("student", "messages", next).catch(() => {})
+  }
 
   useEffect(() => {
     try {
@@ -42,14 +70,14 @@ export function useSpaceMessages() {
 
   useEffect(() => {
     const restore = ({ key }) => {
-      if (!key || key === conversationKey || key.startsWith(noticePrefix)) setState(readMessages())
+      if (!key || key === conversationKey || key.startsWith(noticePrefix)) replace(readMessages())
     }
     window.addEventListener("storage", restore)
     return () => window.removeEventListener("storage", restore)
   }, [])
 
   function markRead(id) {
-    setState((previous) => previous.read.includes(id) ? previous : { ...previous, read: [...previous.read, id] })
+    update((previous) => previous.read.includes(id) ? previous : { ...previous, read: [...previous.read, id] })
   }
 
   function send(input) {
@@ -57,7 +85,7 @@ export function useSpaceMessages() {
     if (!text) return
     const reply = photographyReply(text)
     const at = Date.now()
-    setState((previous) => {
+    update((previous) => {
       const messages = [...previous.messages, { mine: true, text, at }]
       if (reply) messages.push({ mine: false, text: reply, at })
       return { ...previous, messages }

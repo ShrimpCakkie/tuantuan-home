@@ -17,6 +17,7 @@ import { ProfilePage } from "./profile.jsx"
 import { Schedule } from "./schedule.jsx"
 import { readSpaceRoute, SpacePage } from "./space.jsx"
 import { useSpaceMessages } from "./space-messages.js"
+import { AppSettings, noticesEnabled, useGlobalDisplay } from "./app-settings.js"
 
 const formatNumber = new Intl.NumberFormat("zh-CN")
 const starPath = "M8.24 .25L10.24 4.98L15.36 5.42C15.72 5.45 15.86 5.9 15.59 6.13L11.7 9.5L12.87 14.5C12.95 14.85 12.57 15.13 12.27 14.94L7.87 12.29L3.46 14.94C3.16 15.12 2.78 14.85 2.86 14.5L4.03 9.5L.14 6.13C-.13 5.9 .01 5.45 .37 5.42L5.49 4.98L7.49 .25C7.63 -.08 8.1 -.08 8.24 .25Z"
@@ -98,6 +99,8 @@ function Home({ home, studentName }) {
 function App() {
   const [requestedHash, setRequestedHash] = useState(() => window.location.hash)
   const profileState = useProfileState()
+  const settings = profileState.signedIn ? profileState.settings : {}
+  useGlobalDisplay(settings)
   const role = profileState.signedIn ? profileState.role : "student"
   const { tab, hash } = resolveAppRoute(requestedHash, profileState)
   const page = tab.id
@@ -110,6 +113,12 @@ function App() {
   const [discoverFilters, setDiscoverFilters] = useState(defaultFilters)
   const [discoverActivity, setDiscoverActivity] = useDiscoverActivity(discoverEvents)
   const spaceMessages = useSpaceMessages()
+  const [noticeTime, setNoticeTime] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNoticeTime(new Date()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const unread = profileState.signedIn && role === "student" && noticesEnabled(settings, noticeTime) ? spaceMessages.unread : 0
   const [spaceSelection, setSpaceSelection] = useState(() => ({
     day: spaceRoute?.day ?? campusDay(referenceDate), activeId: spaceRoute?.eventId ?? null,
   }))
@@ -158,7 +167,16 @@ function App() {
   if (page === "assistant") shellClass += " app-shell--assistant"
 
   return (
+    <AppSettings.Provider value={settings}>
     <div className={shellClass}>
+      {settings.visualAlerts && unread > 0 && page !== "space" && (
+        <p className="app-visual-notice" role="status">
+          有 {unread} 条未读通知 <button type="button" onClick={() => navigate("#/space")}>打开学生空间</button>
+        </p>
+      )}
+      {page !== "profile" && settings.profileNotices && profileState.profileUpdatedAt &&
+        noticeTime.getTime() - Date.parse(profileState.profileUpdatedAt) < 60_000 &&
+        noticesEnabled(settings, noticeTime) && <p className="app-visual-notice" role="status">个人资料已更新。</p>}
       {page === "discover" ? (
         <DiscoverPage
           events={discoverEvents}
@@ -194,10 +212,11 @@ function App() {
           tabs={role === "admin" ? adminTabs : campusTabs}
           activeTab={page}
           onSelectTab={selectTab}
-          spaceUnread={role === "student" ? spaceMessages.unread : 0}
+          spaceUnread={unread}
         />
       )}
     </div>
+    </AppSettings.Provider>
   )
 }
 

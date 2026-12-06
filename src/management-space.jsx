@@ -12,6 +12,7 @@ import {
   DetailFacts, FeedbackDetails, ManagementDialog, ManagementTime, PreviewForm, RecordLink,
 } from "./management-ui.jsx"
 import { profileAccounts } from "./profile-data.js"
+import { noticesEnabled, useAppSettings } from "./app-settings.js"
 
 const activitiesById = new Map(reviewEvents.map((event) => [event.id, event]))
 const organizerActivities = reviewEvents.filter(({ clubId }) => clubId === organizerClub.id)
@@ -19,6 +20,7 @@ const organizerStatuses = ["draft", "pending", "approved", "rejected"]
 const teacherStatuses = ["pending", "returned", "approved", "rejected"]
 
 function ActivityQueue({ organizer, onOpen }) {
+  const { reviewSort } = useAppSettings()
   const [filter, setFilter] = useState(organizer ? "draft" : "pending")
   const options = organizer ? organizerStatuses : teacherStatuses
   const source = organizer ? organizerActivities : reviewEvents
@@ -26,6 +28,9 @@ function ActivityQueue({ organizer, onOpen }) {
     activity.status === status || (organizer && status === "draft" && activity.status === "returned"),
   )]))
   const records = groups[filter]
+  if (!organizer) records.sort((left, right) => reviewSort === "soonest"
+    ? left.schedule.startsAt.localeCompare(right.schedule.startsAt)
+    : (left.history?.[0]?.at ?? "").localeCompare(right.history?.[0]?.at ?? ""))
   return (
     <section className="management-section" aria-label={organizer ? "活动状态" : "审核列表"}>
       {organizer && <h2>活动状态</h2>}
@@ -132,11 +137,12 @@ function CreditDetails({ record, organizer, profiles }) {
   )
 }
 
-function AttendanceFields({ name, schoolId, maxHours }) {
+function AttendanceFields({ name, schoolId, maxHours, children }) {
   const [attendance, setAttendance] = useState("")
   return (
     <fieldset className="management-roster-entry">
       <legend>{name} · {schoolId}</legend>
+      {children}
       <div className="management-field-grid">
         <label>出勤
           <select value={attendance} onChange={(event) => setAttendance(event.target.value)}>
@@ -164,7 +170,11 @@ function RosterEditor({ activity, profiles }) {
             name={profiles[id].profile.displayName}
             schoolId={profileAccounts[id].username}
             maxHours={activity.creditHours}
-          />
+          >
+            {profiles[id].settings.shareContact && profiles[id].profile.email && (
+              <p>校园邮箱：{profiles[id].profile.email}</p>
+            )}
+          </AttendanceFields>
         ))}
         <div className="management-actions">
           <button className="discover-primary" type="submit" disabled>提交学时确认</button>
@@ -235,11 +245,19 @@ function AppealsSection({ onOpen }) {
 }
 
 function NoticeSection({ role, onOpen }) {
+  const settings = useAppSettings()
+  const notices = noticesEnabled(settings) ? managementNotices(role).filter(({ kind }) =>
+    (kind !== "审核提醒" || settings.newReview !== false) &&
+    (kind !== "审核结果" || settings.reviewResults !== false)) : []
+  const lowCapacity = role === "organizer" && settings.capacity && noticesEnabled(settings)
+    ? organizerActivities.filter(({ status, registration }) => status === "approved" &&
+        registration.capacity - registration.registeredCount <= Math.ceil(registration.capacity * .1))
+    : []
   return (
     <section className="management-section" aria-labelledby="space-notices-title">
       <h2 id="space-notices-title">通知</h2>
       <ul className="management-list">
-        {managementNotices(role).map((record) => (
+        {notices.map((record) => (
           <li key={record.id}>
             <RecordLink
               title={record.title}
@@ -248,6 +266,8 @@ function NoticeSection({ role, onOpen }) {
             />
           </li>
         ))}
+        {lowCapacity.map(({ id, title }) => <li key={id}>名额不足：{title}</li>)}
+        {!notices.length && !lowCapacity.length && <li>暂无提醒</li>}
       </ul>
     </section>
   )

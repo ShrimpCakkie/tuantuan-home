@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
+import { useAppSettings } from "./app-settings.js"
 import { assetUrl, EventTime } from "./components.jsx"
 import { DetailDialog } from "./detail-dialog.jsx"
 import { EventTags, FavoriteButton, seatLabel } from "./event-card.jsx"
@@ -62,6 +63,7 @@ export function DiscoverDetail({
   }, [confirmCancel])
 
   const { title, schedule, coverImage, venue, department, summary, description, creditNotes } = event
+  const { hearingAccess, captions, showAccommodationForm } = useAppSettings()
   const actionLabel = registered ? "取消报名" : remaining === 0 ? "已满" : status === "报名中" ? "报名" : status
   const canSignUp = status === "报名中" && remaining > 0
 
@@ -103,6 +105,19 @@ export function DiscoverDetail({
               <h3>学时说明</h3>
               <p>{creditNotes}</p>
             </section>
+          )}
+          {(hearingAccess || captions) && (
+            <section>
+              <h3>听障参与信息</h3>
+              <p>字幕：{event.accessibility?.captions ?? "主办方未提供信息"}</p>
+              <p>文字资料：{event.accessibility?.transcript ?? "主办方未提供信息"}</p>
+            </section>
+          )}
+          {showAccommodationForm && (
+            <details>
+              <summary>参与便利措施</summary>
+              <p>联系活动举办单位，确认现场字幕、文字材料或手语支持。</p>
+            </details>
           )}
           <EventComments comments={comments} onComment={onComment} />
         </div>

@@ -335,6 +335,12 @@ const dateTime = new Intl.DateTimeFormat("zh-CN", {
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 })
 
-export function managementDateTime(value) {
-  return value ? dateTime.format(new Date(value)) : "未指定"
+const dateTime12 = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric", month: "numeric", day: "numeric",
+  hour: "numeric", minute: "2-digit", hour12: true,
+})
+
+export function managementDateTime(value, format) {
+  return value ? (format === "12h" ? dateTime12 : dateTime).format(new Date(value)) : "未指定"
 }

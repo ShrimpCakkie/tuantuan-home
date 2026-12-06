@@ -1,9 +1,11 @@
 import { EventTime } from "./components.jsx"
+import { useAppSettings } from "./app-settings.js"
 import { categories } from "./discover-data.js"
 import { organizerClub, reviewLabels } from "./management-data.js"
 import { DetailFacts, ManagementTime, PreviewForm } from "./management-ui.jsx"
 
 export function ActivityApplication({ activity }) {
+  const { checklist } = useAppSettings()
   const { startsAt, endsAt } = activity?.schedule ?? {}
   const { opensAt, closesAt, capacity } = activity?.registration ?? {}
   return (
@@ -31,6 +33,7 @@ export function ActivityApplication({ activity }) {
       </div>
       <label>活动海报（可选）<input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif" /></label>
       <label>活动介绍<textarea rows={3} required defaultValue={activity?.summary} /></label>
+      {checklist && <label>无障碍信息（字幕、文字稿、手语、场地）<textarea rows={2} defaultValue={activity?.accessibility?.details} /></label>}
       <label>风险等级
         <select defaultValue={activity?.risk ?? "低"}><option>低</option><option>中</option><option>高</option></select>
       </label>
@@ -48,10 +51,12 @@ export function ActivityApplication({ activity }) {
 }
 
 function ReviewDecision({ activity }) {
+  const { accessReview } = useAppSettings()
   return (
     <section className="management-detail-section">
       <h3>审核处理</h3>
       <PreviewForm>
+        {accessReview && <label className="management-check"><input type="checkbox" />已检查字幕、文字资料与参与便利措施</label>}
         {activity.risk === "高" && (
           <label className="management-check"><input type="checkbox" />已审核风险与安全预案</label>
         )}

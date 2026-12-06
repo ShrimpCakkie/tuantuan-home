@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react"
 import { useId, useState } from "react"
+import { useAppSettings } from "./app-settings.js"
 import { assetUrl } from "./components.jsx"
 import { DetailDialog } from "./detail-dialog.jsx"
 import { managementDateTime } from "./management-data.js"
@@ -52,7 +53,8 @@ export function DetailFacts({ entries }) {
 }
 
 export function ManagementTime({ value }) {
-  return value ? <time dateTime={value}>{managementDateTime(value)}</time> : "未指定"
+  const { timeFormat } = useAppSettings()
+  return value ? <time dateTime={value}>{managementDateTime(value, timeFormat)}</time> : "未指定"
 }
 
 export function FeedbackDetails({ record, assigneeName }) {

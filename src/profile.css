@@ -10,12 +10,10 @@
   font-size: 1rem;
 }
 
-.profile-page[data-text-size="large"] { font-size: 1.125rem; }
-.profile-page[data-text-size="extra"] { font-size: 1.25rem; }
-.profile-page[data-focus] { --profile-focus: 4px; }
-.profile-page[data-spacing] { --profile-leading: 1.9; }
+:root[data-focus] .profile-page { --profile-focus: 4px; }
+:root[data-spacing] .profile-page { --profile-leading: 1.9; }
 
-.profile-page[data-contrast] {
+:root[data-contrast] .profile-page {
   --profile-ink: #000;
   --profile-secondary: #242424;
   --profile-line: #676767;
@@ -269,20 +267,6 @@
 }
 
 .profile-skip:focus { transform: none; }
-
-.profile-page[data-motion], .profile-page[data-motion] * {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .profile-page, .profile-page * {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
 
 @media (max-width: 350px) {
   .profile-account { column-gap: 8px; }

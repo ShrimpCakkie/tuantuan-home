@@ -8,6 +8,7 @@ import { DiscoverDetail } from "./discover-detail.jsx"
 import { useDetailSelection } from "./detail-dialog.jsx"
 import { EventCard } from "./event-card.jsx"
 import { remainingSeats } from "./home-data.js"
+import { useAppSettings } from "./app-settings.js"
 
 function RecentEvents({ events, onOpen }) {
   return (
@@ -33,6 +34,7 @@ function RecentEvents({ events, onOpen }) {
 }
 
 export function DiscoverPage({ events, activity, onActivityChange, filters, onFilterChange }) {
+  const { hideClosed, accessibleFirst } = useAppSettings()
   const eventsById = new Map(events.map((event) => [event.id, event]))
   const [now, setNow] = useState(Date.now)
   const [detailId, showDetail, closeDetail] = useDetailSelection()
@@ -80,7 +82,10 @@ export function DiscoverPage({ events, activity, onActivityChange, filters, onFi
   }
 
   const recentIds = activity.recent.length ? activity.recent : previewRecentIds
-  const filtered = filterEvents(events, filters, now)
+  const filtered = filterEvents(events, filters, now).filter((event) =>
+    !hideClosed || !["报名已截止", "已结束"].includes(eventStatus(event, now)))
+  if (accessibleFirst) filtered.sort((left, right) =>
+    Number(Boolean(right.accessibility?.details)) - Number(Boolean(left.accessibility?.details)))
   const details = eventsById.get(detailId)
 
   const isRegistered = (event) => activity.registrations.includes(event.id)

@@ -2,6 +2,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Clock, MapPin, Send } from "lucid
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import { assetUrl, EventTime, Portrait } from "./components.jsx"
 import { shortDate } from "./home-data.js"
+import { formatClock, useAppSettings } from "./app-settings.js"
 import { TicketRail } from "./schedule.jsx"
 import {
   buildSpaceMonth, calendarDays, eventOnDay, firstDayInMonth, isCalendarDay, photographyContact,
@@ -12,6 +13,10 @@ import "./space.css"
 
 const overviewPath = "#/space"
 const weekdays = ["一", "二", "三", "四", "五", "六", "日"]
+
+function SpaceClock({ value }) {
+  return formatClock(value, useAppSettings().timeFormat)
+}
 
 export function readSpaceRoute(hash) {
   const [path, query] = hash.split("?")
@@ -128,6 +133,8 @@ function ContactChat({ thread }) {
 }
 
 function Calendar({ day, today, events, onDayChange }) {
+  const { weekStart } = useAppSettings()
+  const columns = weekStart === "sunday" ? ["日", ...weekdays.slice(0, 6)] : weekdays
   const month = day.slice(0, 7)
   const yearMonth = `${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月`
 
@@ -147,8 +154,8 @@ function Calendar({ day, today, events, onDayChange }) {
         </button>
       </div>
       <div className="space-calendar-grid" role="group" aria-label={`${yearMonth}日历`}>
-        {weekdays.map((label) => <span className="space-weekday" key={label} aria-hidden="true">{label}</span>)}
-        {calendarDays(month).map((date, index) => {
+        {columns.map((label) => <span className="space-weekday" key={label} aria-hidden="true">{label}</span>)}
+        {calendarDays(month, weekStart).map((date, index) => {
           if (!date) return <span key={index} aria-hidden="true" />
           const activities = events.filter((event) => eventOnDay(event, date))
           const monthly = activities.some(({ kind }) => kind === "monthly")
@@ -212,7 +219,7 @@ function ClubDetail({ club }) {
           {spaceProgram.filter(({ clubId }) => clubId === id).map((event) => (
             <li key={event.id}>
               <strong>{event.title}</strong>
-              <p>{event.date ? shortDate(event.date, true) : `每月 ${event.dayOfMonth} 日`} · {event.start}–{event.end}</p>
+              <p>{event.date ? shortDate(event.date, true) : `每月 ${event.dayOfMonth} 日`} · <SpaceClock value={event.start} />–<SpaceClock value={event.end} /></p>
               <p>{event.venue}</p>
             </li>
           ))}
