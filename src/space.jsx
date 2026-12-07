@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, MapPin, Send } from "lucide-react"
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import { assetUrl, EventTime, Portrait } from "./components.jsx"
+import { managementNotices } from "./management-data.js"
 import { shortDate } from "./home-data.js"
 import { formatClock, useAppSettings } from "./app-settings.js"
 import { TicketRail } from "./schedule.jsx"
@@ -277,7 +278,7 @@ function ActivityDetail({ event, notice }) {
   )
 }
 
-export function SpacePage({ hash, route, navigate, today, selection, onSelect, homeSchedule, discoverEvents, registrations, messages }) {
+export function SpacePage({ hash, route, navigate, today, selection, onSelect, homeSchedule, discoverEvents, registrations, messages, workflows, accountId }) {
   const { day, activeId } = selection
   const month = day.slice(0, 7)
   const monthlyEvents = useMemo(
@@ -332,6 +333,10 @@ export function SpacePage({ hash, route, navigate, today, selection, onSelect, h
   const openChat = () => open(`${overviewPath}/chat`)
   const openClub = (id) => open(`${overviewPath}/clubs/${id}`)
   const messageList = { thread: messages, onChat: openChat, onNotice: openNotice }
+  const studentNotices = managementNotices("student", workflows.messages)
+  const studentCredits = workflows.credits.filter(({ status, roster }) => status === "已确认" &&
+    roster.some((entry) => entry.accountId === accountId))
+  const studentFeedback = workflows.siteFeedback.filter((record) => record.accountId === accountId)
   let view
   let title
   let backFallback = overviewPath
@@ -385,6 +390,32 @@ export function SpacePage({ hash, route, navigate, today, selection, onSelect, h
           <SectionAction onClick={() => open(`${overviewPath}/messages`)}>全部消息</SectionAction>
         </div>
         <MessageList {...messageList} />
+      </section>
+
+      <section className="home-section inset-section management-section" aria-label="通知与学时">
+        <details className="management-disclosure">
+          <summary>通知（{studentNotices.length}）</summary>
+          {studentNotices.map((notice) => (
+            <details key={notice.id} className="management-disclosure">
+              <summary>{notice.title}</summary>
+              <p>{notice.body}</p>
+            </details>
+          ))}
+          {!studentNotices.length && <p>暂无通知</p>}
+        </details>
+        <details className="management-disclosure">
+          <summary>我的学时（{studentCredits.length}）</summary>
+          {studentCredits.map(({ activityId, roster }) => (
+            <p key={activityId}>{workflows.activities.find(({ id }) => id === activityId)?.title} · 已认定 {roster.find((entry) => entry.accountId === accountId).hours} 学时</p>
+          ))}
+          {!studentCredits.length && <p>暂无已确认学时</p>}
+        </details>
+        {!!studentFeedback.length && (
+          <details className="management-disclosure">
+            <summary>我的网站反馈（{studentFeedback.length}）</summary>
+            {studentFeedback.map((record) => <p key={record.id}>{record.title} · {record.status}{record.decision && ` · ${record.decision}`}</p>)}
+          </details>
+        )}
       </section>
 
       <section className="home-section inset-section" aria-labelledby="space-activities-title">

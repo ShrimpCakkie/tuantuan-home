@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { readDemoState, writeDemoState } from "./demo-api.js"
+import { readDemoState, standalone, writeDemoState } from "./demo-api.js"
 import {
   profileSessionKey, profileStorageKeys, profileStorageNames, readProfileState, resolveProfile, resolveSettings,
 } from "./profile-data.js"
@@ -23,32 +23,36 @@ function persist(key, value) {
   }
 }
 
-export function useProfileState() {
+export function useProfileState(accounts) {
   const [state, setState] = useState(() => readProfileState(browserStorage()))
   const { session, records } = state
-  const { role } = session
+  const accountId = session.accountId ?? session.role
+  const configured = accounts.find(({ id }) => id === accountId)
+  const role = configured?.roles ? (configured.roles.find((entry) => entry !== "student") ?? "student") : session.role
+  const signedIn = session.signedIn && configured?.active !== false
   const dirty = useRef(new Set())
-  const [syncStatus, setSyncStatus] = useState("")
+  const [syncNotice, setSyncNotice] = useState("")
 
   useEffect(() => {
+    if (standalone) return
     let active = true
     readDemoState().then((remote) => {
       if (!active) return
       setState((previous) => {
-        const merged = { ...previous.records }
-        for (const [account, record] of Object.entries(previous.records)) {
-          const saved = remote[account] ?? {}
-          merged[account] = { ...record }
-          if (typeof saved.profileUpdatedAt === "string") merged[account].profileUpdatedAt = saved.profileUpdatedAt
+        const records = Object.fromEntries(Object.entries(previous.records).map(([account, local]) => {
+          const next = { ...local }
+          if (typeof remote[account]?.profileUpdatedAt === "string" && !dirty.current.has(`${account}:profile`))
+            next.profileUpdatedAt = remote[account].profileUpdatedAt
           for (const field of ["profile", "settings", "feedback"]) {
-            if (!Object.hasOwn(saved, field) || dirty.current.has(`${account}:${field}`)) continue
-            merged[account][field] = field === "profile" ? resolveProfile(account, saved[field])
-              : field === "settings" ? resolveSettings(account, saved[field]) : saved[field]
+            const value = remote[account]?.[field]
+            if (value === undefined || dirty.current.has(`${account}:${field}`)) continue
+            next[field] = field === "profile" ? resolveProfile(account, value) : value
           }
-        }
-        return { ...previous, records: merged }
+          return [account, next]
+        }))
+        return { ...previous, records }
       })
-    }).catch(() => { if (active) setSyncStatus("后端暂不可用，当前使用浏览器数据。") })
+    }).catch(() => { if (active) setSyncNotice("后端暂不可用，当前使用浏览器数据。") })
     return () => { active = false }
   }, [])
 
@@ -68,34 +72,39 @@ export function useProfileState() {
   }
 
   function save(field, value) {
-    if (!session.signedIn) return false
+    if (!signedIn) return false
     setState((previous) => ({
       ...previous,
-      records: { ...previous.records, [role]: {
-        ...previous.records[role], [field]: value,
+      records: { ...previous.records, [accountId]: {
+        ...previous.records[accountId], [field]: value,
         ...(field === "profile" && { profileUpdatedAt: new Date().toISOString() }),
       } },
     }))
     const stored = field === "feedback" ? value : JSON.stringify(value)
-    const cached = persist(profileStorageKeys(role)[field], stored)
-    dirty.current.add(`${role}:${field}`)
-    writeDemoState(role, field, value).then(
-      () => setSyncStatus("已同步到本地后端。"),
-      () => setSyncStatus(cached ? "后端保存失败，已保存在浏览器。" : "保存失败，请重试。"),
+    const cached = persist(profileStorageKeys(accountId)[field], stored)
+    dirty.current.add(`${accountId}:${field}`)
+    if (!standalone) writeDemoState(accountId, field, value).then(
+      () => setSyncNotice("已同步到本地后端。"),
+      () => setSyncNotice(cached ? "后端保存失败，已保存到浏览器。" : "保存失败，请重试。"),
     )
     return cached
   }
 
   return {
     ...session,
-    ...records[role],
+    ...records[accountId],
+    settings: resolveSettings(role, records[accountId].settings),
+    syncNotice,
+    role,
+    accountId,
+    signedIn,
     studentName: records.student.profile.displayName,
     profiles: records,
-    syncStatus,
-    signIn: (nextRole) => setSession({ role: nextRole, signedIn: true }),
-    signOut: () => setSession({ role, signedIn: false }),
-    saveProfile: (record) => save("profile", resolveProfile(role, record)),
-    changeSetting: (name, value) => save("settings", { ...records[role].settings, [name]: value }),
+    signIn: (nextRole) => accounts.find(({ id }) => id === nextRole)?.active === false
+      ? null : setSession({ role: nextRole, accountId: nextRole, signedIn: true }),
+    signOut: () => setSession({ role, accountId, signedIn: false }),
+    saveProfile: (record) => save("profile", resolveProfile(accountId, record)),
+    changeSetting: (name, value) => save("settings", { ...records[accountId].settings, [name]: value }),
     resetSettings: () => save("settings", resolveSettings(role)),
     saveFeedback: (value) => save("feedback", value),
   }

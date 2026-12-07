@@ -21,26 +21,36 @@ export function noticesEnabled(settings, now = new Date()) {
 }
 
 export function useGlobalDisplay(settings) {
-  const { textSize, contrast, focus, motion, readableSpacing, captions } = settings
+  const { textSize, contrast, focus, motion, readableSpacing, captions, largeTargets, underlineLinks } = settings
   useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.textSize = textSize ?? "standard"
-    for (const [name, enabled] of Object.entries({ contrast, focus, motion, spacing: readableSpacing })) {
+    for (const [name, enabled] of Object.entries({
+      contrast, focus, motion, spacing: readableSpacing, "large-targets": largeTargets, "underline-links": underlineLinks,
+    })) {
       root.toggleAttribute(`data-${name}`, Boolean(enabled))
     }
-  }, [textSize, contrast, focus, motion, readableSpacing])
+  }, [textSize, contrast, focus, motion, readableSpacing, largeTargets, underlineLinks])
 
   useLayoutEffect(() => {
+    const enabled = new Set()
     function setCaptions() {
       for (const video of document.querySelectorAll("video")) {
         const tracks = Array.from(video.textTracks).filter(({ kind }) => kind === "captions" || kind === "subtitles")
-        if (captions && tracks.length && !tracks.some(({ mode }) => mode === "showing")) tracks[0].mode = "showing"
+        if (tracks.length && !tracks.some(({ mode }) => mode === "showing")) {
+          const track = tracks.find(({ language }) => language?.startsWith(document.documentElement.lang.slice(0, 2))) ?? tracks[0]
+          track.mode = "showing"
+          enabled.add(track)
+        }
       }
     }
     if (!captions) return
     setCaptions()
     const observer = new MutationObserver(setCaptions)
     observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      for (const track of enabled) if (track.mode === "showing") track.mode = "disabled"
+    }
   }, [captions])
 }

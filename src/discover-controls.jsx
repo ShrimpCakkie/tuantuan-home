@@ -1,3 +1,5 @@
+import { useLanguage } from "./language.jsx"
+import { DateInput } from "./date-input.jsx"
 import { CalendarDays, ChevronDown, Search, X } from "lucide-react"
 import { useRef, useState } from "react"
 import { categories, statuses } from "./discover-data.js"
@@ -12,6 +14,7 @@ const periods = [
 export function DiscoverSearch({
   query, onChange, label = "搜索活动", placeholder = "搜索活动、社团或地点",
 }) {
+  const { t } = useLanguage()
   const input = useRef(null)
 
   return (
@@ -21,12 +24,12 @@ export function DiscoverSearch({
         ref={input}
         type="search"
         value={query}
-        aria-label={label}
-        placeholder={placeholder}
+        aria-label={t(label)}
+        placeholder={t(placeholder)}
         onChange={(event) => onChange(event.target.value)}
       />
       {query && (
-        <button type="button" aria-label="清除搜索" onClick={() => {
+        <button type="button" aria-label={t("清除搜索")} onClick={() => {
           onChange("")
           input.current.focus()
         }}>
@@ -38,12 +41,13 @@ export function DiscoverSearch({
 }
 
 function FilterSelect({ label, value, options, fallback, onChange }) {
+  const { t } = useLanguage()
   return (
     <label className="discover-picker">
-      <span>{label}</span>
-      <strong aria-hidden="true">{value || fallback}</strong>
+      <span>{t(label)}</span>
+      <strong aria-hidden="true">{t(value || fallback)}</strong>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{fallback}</option>
+        <option value="">{t(fallback)}</option>
         {options.map((option) => <option key={option}>{option}</option>)}
       </select>
       <ChevronDown size={14} aria-hidden="true" />
@@ -52,11 +56,12 @@ function FilterSelect({ label, value, options, fallback, onChange }) {
 }
 
 export function DiscoverFilters({ filters, onChange, count }) {
+  const { t, language } = useLanguage()
   const [draft, setDraft] = useState(null)
   const trigger = useRef(null)
   const { category, status, date, period } = filters
-  const periodText = period === "any" ? "" : periods.find(([value]) => value === period)[1]
-  const dateText = [date && shortDate(date), periodText].filter(Boolean).join(" · ")
+  const periodText = period === "any" ? "" : t(periods.find(([value]) => value === period)[1])
+  const dateText = [date && (language === "en" ? date : shortDate(date)), periodText].filter(Boolean).join(" · ")
   const conditions = [category, dateText, status].filter(Boolean)
 
   function closeDatePanel() {
@@ -88,8 +93,8 @@ export function DiscoverFilters({ filters, onChange, count }) {
           aria-controls={draft ? "discover-date-panel" : undefined}
           onClick={() => setDraft(draft ? null : { date, period })}
         >
-          <span>日期选择</span>
-          <strong>{dateText || "不限日期"}</strong>
+          <span>{t("日期选择")}</span>
+          <strong>{dateText || t("不限日期")}</strong>
           <ChevronDown size={14} aria-hidden="true" />
         </button>
         <FilterSelect
@@ -115,9 +120,8 @@ export function DiscoverFilters({ filters, onChange, count }) {
           }}
         >
           <label className="discover-date-input">
-            <span><CalendarDays size={16} aria-hidden="true" /> 选择日期</span>
-            <input
-              type="date"
+            <span><CalendarDays size={16} aria-hidden="true" /> {t("选择日期")}</span>
+            <DateInput
               value={draft.date}
               onChange={(event) => setDraft({ ...draft, date: event.target.value })}
             />
@@ -128,10 +132,10 @@ export function DiscoverFilters({ filters, onChange, count }) {
             disabled={!draft.date}
             onClick={() => setDraft({ ...draft, date: "" })}
           >
-            不限日期
+            {t("不限日期")}
           </button>
           <fieldset className="discover-period">
-            <legend>活动时段</legend>
+            <legend>{t("活动时段")}</legend>
             {periods.map(([value, label]) => (
               <button
                 key={value}
@@ -147,15 +151,15 @@ export function DiscoverFilters({ filters, onChange, count }) {
             <button className="discover-text-button" type="button" onClick={() => setDraft({ date: "", period: "any" })}>
               返回默认
             </button>
-            <button className="discover-secondary" type="button" onClick={closeDatePanel}>取消</button>
-            <button className="discover-primary" type="submit">应用筛选</button>
+            <button className="discover-secondary" type="button" onClick={closeDatePanel}>{t("取消")}</button>
+            <button className="discover-primary" type="submit">{t("应用筛选")}</button>
           </div>
         </form>
       )}
 
       <div className="discover-filter-summary">
         <p role="status">
-          {conditions.length > 0 && `${conditions.join(" · ")} · `}{count} 个活动
+          {conditions.length > 0 && `${conditions.join(" · ")} · `}{language === "en" ? `${count} activities` : `${count} 个活动`}
         </p>
         <button
           className="discover-text-button"
@@ -166,7 +170,7 @@ export function DiscoverFilters({ filters, onChange, count }) {
             setDraft(null)
           }}
         >
-          清除筛选
+          {t("清除筛选")}
         </button>
       </div>
     </section>

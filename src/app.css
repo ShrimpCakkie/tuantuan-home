@@ -30,6 +30,17 @@
   --surface: #fff;
 }
 :root[data-focus] :focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
+:root[data-large-targets] :is(button, select, input:not([type="checkbox"],[type="radio"]), textarea, a[role="button"]) {
+  min-block-size: 48px; min-inline-size: 48px;
+}
+:root[data-large-targets] :is(label:has(input[type="checkbox"]), label:has(input[type="radio"])) { min-block-size: 48px; }
+:root[data-underline-links] a[href] { text-decoration: underline; text-underline-offset: .2em; }
+.app-skip { position: fixed; z-index: 100; inset-block-start: 8px; inset-inline-start: 8px; transform: translateY(-160%); padding: 10px; border: 2px solid currentColor; background: white; color: #0030a5; border-radius: 8px; }
+.app-skip:focus { transform: none; }
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight !important; }
+  [aria-current="page"], [aria-pressed="true"], button[aria-selected="true"] { border: 2px solid Highlight !important; }
+}
 :root[data-spacing] :is(p, dd, dt, li, label, input, textarea, h1, h2, h3, time) { line-height: 1.9; }
 :root[data-motion], :root[data-motion] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -37,6 +48,7 @@
 }
 .app-visual-notice { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .app-visual-notice button { margin-inline-start: 8px; color: var(--blue); }
+.app-sync-notice { padding: 8px 16px; color: var(--secondary); background: var(--surface); font-size: .875rem; }
 
 body, h1, h2, h3, p { margin: 0; }
 
@@ -551,4 +563,23 @@ img, svg { display: block; }
   .popular-card .event-title { font-size: 0.9375rem; }
   .popular-meta, .popular-footer { font-size: 0.71875rem; }
   .review-card { gap: 9px; }
+}
+
+/* Keep the native calendar affordance and hide the browser's empty date mask. */
+input.date-input[data-empty="true"] {
+  color: transparent;
+}
+
+input.date-input[data-empty="true"]::-webkit-datetime-edit {
+  opacity: 0;
+}
+
+.activity-scan-video {
+  display: block;
+  width: 100%;
+  max-height: 38dvh;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #111827;
 }

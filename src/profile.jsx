@@ -1,11 +1,15 @@
+import { useLanguage } from "./language.jsx"
 import { ArrowLeft, ChevronRight, UserRound } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
+import { demoId } from "./demo-workflows.js"
+import { CampusLogin } from "./campus-login.jsx"
 import { Portrait } from "./components.jsx"
 import { profileAccounts, profileFields, profileRoot, settingsPages } from "./profile-data.js"
 import "./profile.css"
 
 const titles = {
   hub: "我的",
+  language: "界面语言",
   login: "演示账号登录",
   details: "个人资料",
   edit: "更改个人资料",
@@ -30,15 +34,17 @@ function ProfileLink({ view, onNavigate, children, ...props }) {
 }
 
 function MenuLink({ view, onNavigate, children }) {
+  const { t } = useLanguage()
   return (
     <ProfileLink className="profile-row profile-menu-link" view={view} onNavigate={onNavigate}>
-      <span>{children}</span><ChevronRight size={18} aria-hidden="true" />
+      <span>{t(children)}</span><ChevronRight size={18} aria-hidden="true" />
     </ProfileLink>
   )
 }
 
 function ProfileHub({ state, pages, notice, onNavigate, onSignOut }) {
-  const account = profileAccounts[state.role]
+  const { t } = useLanguage()
+  const account = profileAccounts[state.accountId]
   return (
     <>
       <header className="profile-account">
@@ -51,7 +57,7 @@ function ProfileHub({ state, pages, notice, onNavigate, onSignOut }) {
             <UserRound size={24} strokeWidth={1.8} aria-hidden="true" />
           </ProfileLink>
         )}
-        <h1 id="profile-title" tabIndex={-1}>{state.signedIn ? state.profile.displayName : "未登录"}</h1>
+        <h1 id="profile-title" tabIndex={-1}>{state.signedIn ? state.profile.displayName : t("未登录")}</h1>
         {state.signedIn && (
           <p className="profile-account-meta">
             {state.profile.department && <>{state.profile.department}{" · "}</>}
@@ -59,34 +65,27 @@ function ProfileHub({ state, pages, notice, onNavigate, onSignOut }) {
           </p>
         )}
         {state.signedIn ? (
-          <button className="profile-account-action" type="button" onClick={onSignOut}>退出登录</button>
+          <div className="profile-account-actions">
+            <ProfileLink className="profile-account-action" view="login" onNavigate={onNavigate}>{t("切换账号")}</ProfileLink>
+            <button className="profile-account-action" type="button" onClick={onSignOut}>{t("退出登录")}</button>
+          </div>
         ) : (
-          <ProfileLink className="profile-account-action" view="login" onNavigate={onNavigate}>登录</ProfileLink>
+          <ProfileLink className="profile-account-action" view="login" onNavigate={onNavigate}>{t("登录")}</ProfileLink>
         )}
       </header>
       <p className="profile-status profile-notice" role="status">{notice}</p>
       <nav className="profile-menu" aria-label="设置">
+        <MenuLink view="language" onNavigate={onNavigate}>界面语言</MenuLink>
         {pages.map(({ id, title }) => <MenuLink key={id} view={id} onNavigate={onNavigate}>{title}</MenuLink>)}
       </nav>
     </>
   )
 }
 
-function LoginChooser({ profiles, onChoose }) {
-  return (
-    <div className="profile-menu">
-      {Object.entries(profileAccounts).map(([role, { label }]) => (
-        <button className="profile-row profile-menu-link" type="button" key={role} onClick={() => onChoose(role)}>
-          <span>{label} · {profiles[role].profile.displayName}</span><ChevronRight size={18} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
-  )
-}
-
 function ProfileDetails({ state, onNavigate }) {
   const { profile, role } = state
-  const { username, label } = profileAccounts[role]
+  const { username } = profileAccounts[state.accountId]
+  const { label } = profileAccounts[role]
   const fields = [
     ["姓名", profile.displayName],
     ["学/工号", username],
@@ -144,6 +143,7 @@ function ProfileEditor({ profile, onSave, onCancel }) {
 }
 
 function PreferenceRows({ fields, values, onChange }) {
+  const { t } = useLanguage()
   const [status, setStatus] = useState("")
 
   function update(event, name) {
@@ -158,12 +158,12 @@ function PreferenceRows({ fields, values, onChange }) {
         const id = `profile-setting-${name}`
         return (
           <div key={name}>
-            {heading && <h2 className="profile-section-heading">{heading}</h2>}
+            {heading && <h2 className="profile-section-heading">{t(heading)}</h2>}
             <div className="profile-row profile-control">
-              <label htmlFor={id}>{label}</label>
+              <label htmlFor={id}>{t(label)}</label>
               {options ? (
                 <select id={id} name={name} value={values[name]} onChange={(event) => update(event, name)}>
-                  {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                  {options.map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
                 </select>
               ) : (
                 <input type="checkbox" id={id} name={name} checked={values[name]} onChange={(event) => update(event, name)} />
@@ -172,27 +172,28 @@ function PreferenceRows({ fields, values, onChange }) {
           </div>
         )
       })}
-      <p className="profile-status" role="status">{status}</p>
+      <p className="profile-status" role="status">{t(status)}</p>
     </div>
   )
 }
 
 function ProfileDataSettings({ onReset }) {
+  const { t } = useLanguage()
   const [status, setStatus] = useState("")
   function reset() {
-    if (!window.confirm("确定恢复当前角色的默认设置吗？")) return
+    if (!window.confirm(t("确定恢复当前角色的默认设置吗？"))) return
     const saved = onReset()
     setStatus(saved ? "已恢复默认设置。" : "已恢复默认设置，浏览器未能保存。")
   }
   return (
     <div className="profile-data-settings">
-      <button className="profile-primary" type="button" onClick={reset}>恢复默认设置</button>
-      <p className="profile-status" role="status">{status}</p>
+      <button className="profile-primary" type="button" onClick={reset}>{t("恢复默认设置")}</button>
+      <p className="profile-status" role="status">{t(status)}</p>
     </div>
   )
 }
 
-function ProfileHelp({ initialDraft, onSave, onNavigate }) {
+function ProfileHelp({ initialDraft, onSave, onSend, onNavigate }) {
   const [draft, setDraft] = useState(initialDraft)
   const [status, setStatus] = useState("")
 
@@ -237,6 +238,14 @@ function ProfileHelp({ initialDraft, onSave, onNavigate }) {
             }}
           />
           <button className="profile-primary" type="submit">保存到本机草稿</button>
+          <button className="profile-primary" type="button" onClick={() => {
+            const text = draft.trim()
+            if (!text) { setStatus("请填写反馈内容。"); return }
+            onSend(text)
+            setDraft("")
+            onSave("")
+            setStatus("已提交给网站管理者。")
+          }}>提交网站反馈</button>
           <p className="profile-status" role="status">{status}</p>
         </form>
       </details>
@@ -244,26 +253,43 @@ function ProfileHelp({ initialDraft, onSave, onNavigate }) {
   )
 }
 
-export function ProfilePage({ hash, navigate, state }) {
+function LanguageSettings() {
+  const { language, setLanguage, t } = useLanguage()
+  return (
+    <div className="profile-row profile-control">
+      <label htmlFor="profile-language">{t("界面语言")}</label>
+      <select id="profile-language" value={language} onChange={(event) => setLanguage(event.target.value)}>
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </div>
+  )
+}
+
+export function ProfilePage({ hash, navigate, state, workflows }) {
+  const { t } = useLanguage()
   const [notice, setNotice] = useState("")
   const main = useRef(null)
   const pages = settingsPages(state.role)
   const section = hash.split("?")[0].slice(profileRoot.length + 1)
   const page = pages.find(({ id }) => id === section)
   const requested = page || Object.hasOwn(titles, section) ? section : "hub"
-  const isProtected = requested !== "hub" && requested !== "login"
+  const isProtected = !["hub", "login", "language"].includes(requested)
   const gated = !state.signedIn && isProtected
   const view = gated ? "hub" : requested
-  const title = titles[view] ?? page.title
+  const title = t(titles[view] ?? page.title)
 
   useLayoutEffect(() => {
     document.title = `${title} · 交大团团`
+  }, [title])
+
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
-    main.current.querySelector("h1").focus({ preventScroll: true })
-  }, [hash, title, state.signedIn])
+    if (!state.signedIn || state.settings.announcePage !== false) main.current.querySelector("h1").focus({ preventScroll: true })
+  }, [hash, state.signedIn, state.settings.announcePage])
 
   function open(view) {
-    if (!state.signedIn && view !== "login" && view !== "hub") {
+    if (!state.signedIn && !["login", "hub", "language"].includes(view)) {
       setNotice("请先登录，再查看或修改设置。")
       return
     }
@@ -279,13 +305,20 @@ export function ProfilePage({ hash, navigate, state }) {
 
   function signIn(role) {
     const saved = state.signIn(role)
+    if (saved === null) return false
     setNotice(saved ? "" : "已进入本次演示，浏览器未能保存登录状态。")
     navigate(profileRoot, { replace: true })
+    return true
   }
 
   function signOut() {
     const saved = state.signOut()
     setNotice(saved ? "" : "已退出本次演示，浏览器未能保存登录状态。")
+    navigate(profilePath("login"), { parent: profileRoot })
+  }
+
+  if (view === "login") {
+    return <CampusLogin mainRef={main} profiles={state.profiles} onChoose={signIn} onBack={goBack} />
   }
 
   let content
@@ -296,8 +329,8 @@ export function ProfilePage({ hash, navigate, state }) {
         onNavigate={open} onSignOut={signOut}
       />
     )
-  } else if (view === "login") {
-    content = <LoginChooser profiles={state.profiles} onChoose={signIn} />
+  } else if (view === "language") {
+    content = <LanguageSettings />
   } else if (view === "details") {
     content = <ProfileDetails state={state} onNavigate={open} />
   } else if (view === "edit") {
@@ -305,7 +338,10 @@ export function ProfilePage({ hash, navigate, state }) {
   } else if (view === "data") {
     content = <ProfileDataSettings key={state.role} onReset={state.resetSettings} />
   } else if (view === "help") {
-    content = <ProfileHelp key={state.role} initialDraft={state.feedback} onSave={state.saveFeedback} onNavigate={open} />
+    content = <ProfileHelp key={state.role} initialDraft={state.feedback} onSave={state.saveFeedback} onSend={(body) => workflows.save("siteFeedback", {
+      id: demoId(), title: body.slice(0, 32), body, kind: "使用建议", target: "帮助与反馈",
+      accountId: state.accountId, status: "待处理", private: true,
+    })} onNavigate={open} />
   } else {
     content = <PreferenceRows key={`${state.role}-${view}`} fields={page.fields} values={state.settings} onChange={state.changeSetting} />
   }
@@ -321,17 +357,17 @@ export function ProfilePage({ hash, navigate, state }) {
       <a className="profile-skip" href="#profile-content" onClick={(event) => {
         event.preventDefault()
         main.current.focus()
-      }}>跳到主要内容</a>
+      }}>{t("跳到主要内容")}</a>
       {view !== "hub" && (
         <header className="profile-toolbar">
-          <button className="profile-back" type="button" aria-label="返回" onClick={goBack}>
+          <button className="profile-back" type="button" aria-label={t("返回")} onClick={goBack}>
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <h1 id="profile-title" tabIndex={-1}>{title}</h1>
         </header>
       )}
       {content}
-      {state.signedIn && state.syncStatus && <p className="profile-status" role="status">{state.syncStatus}</p>}
+      {state.signedIn && state.syncNotice && <p className="profile-status" role="status">{state.syncNotice}</p>}
     </main>
   )
 }

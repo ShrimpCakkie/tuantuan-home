@@ -1,3 +1,4 @@
+import { useLanguage } from "./language.jsx"
 import {
   Bot, Compass, Download, House, LayoutGrid, Megaphone, MessageSquareWarning, ShieldCheck, UserRound,
 } from "lucide-react"
@@ -15,8 +16,9 @@ const icons = {
 }
 
 export function BottomDock({ tabs, activeTab, onSelectTab, spaceUnread }) {
+  const { t, language } = useLanguage()
   return (
-    <nav className="bottom-dock" aria-label="主导航">
+    <nav className="bottom-dock" aria-label={t("主导航")}>
       {tabs.map((tab) => {
         const { id, label } = tab
         const Icon = icons[id]
@@ -26,8 +28,8 @@ export function BottomDock({ tabs, activeTab, onSelectTab, spaceUnread }) {
             key={id}
             className="dock-tab"
             type="button"
-            aria-label={label}
-            aria-description={hasUnread ? `${spaceUnread} 条未读消息` : undefined}
+            aria-label={t(label)}
+            aria-description={hasUnread ? (language === "en" ? `${spaceUnread} unread messages` : `${spaceUnread} 条未读消息`) : undefined}
             aria-pressed={id === activeTab}
             onClick={() => onSelectTab(tab)}
           >

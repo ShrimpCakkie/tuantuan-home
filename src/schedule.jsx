@@ -1,3 +1,4 @@
+import { useLanguage } from "./language.jsx"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { assetUrl, EventTime } from "./components.jsx"
 import { shortDate } from "./home-data.js"
@@ -94,7 +95,7 @@ function ScheduleTicket({ event, onActivate, active, preview }) {
           type="button"
           aria-label={active ? `查看${title}详情` : `切换至${title}`}
           tabIndex={active ? 0 : -1}
-          onClick={() => onActivate(event)}
+          onClick={(click) => onActivate(event, click.currentTarget)}
         />
       )}
     </article>
@@ -169,9 +170,9 @@ export function TicketRail({
     }, 140)
   }
 
-  function activateTicket(event) {
-    if (event.id === activeEventId) {
-      onOpen?.(event)
+  function activateTicket(event, button) {
+    if (activeEventId == null || event.id === activeEventId) {
+      onOpen?.(event, button)
       return
     }
     centerTicket(rail.current, events.indexOf(event) + first)
@@ -182,7 +183,7 @@ export function TicketRail({
     const { key, currentTarget } = event
     if (!events.length) return
     if (onOpen && event.target === currentTarget && key === "Enter") {
-      onOpen(events[logicalIndex(closestTicket(currentTarget))])
+      onOpen(events[logicalIndex(closestTicket(currentTarget))], currentTarget)
       return
     }
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return
@@ -223,7 +224,7 @@ export function TicketRail({
       {first > 0 && previewTicket(events.at(-1))}
       {events.map((event) => (
         <li key={event.id} className="ticket-slot">
-          <ScheduleTicket event={event} onActivate={onOpen ? activateTicket : undefined} active={event.id === activeEventId} />
+          <ScheduleTicket event={event} onActivate={onOpen ? activateTicket : undefined} active={activeEventId == null || event.id === activeEventId} />
         </li>
       ))}
       {first > 0 && previewTicket(events[0])}
@@ -231,19 +232,34 @@ export function TicketRail({
   )
 }
 
-export function Schedule({ events }) {
+export function Schedule({ events, onOpen }) {
+  const { t } = useLanguage()
+  const [expanded, setExpanded] = useState(false)
   return (
     <section className="home-section schedule" aria-labelledby="schedule-title">
       <div className="section-heading">
-        <h2 id="schedule-title">我的日程</h2>
-        <button className="schedule-action" type="button" disabled>
-          全部日程
+        <h2 id="schedule-title">{t("我的日程")}</h2>
+        <button className="schedule-action" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {t(expanded ? "收起日程" : "全部日程")}
           <svg viewBox="0 0 8 12" aria-hidden="true" focusable="false">
             <path d="m2 2 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       </div>
-      <TicketRail events={events} />
+      {expanded && events.length > 0 ? (
+        <ul className="management-list inset-section">
+          {events.map(({ id, title, schedule }) => (
+            <li key={id}>
+              <button type="button" className="management-record management-record-link"
+                onClick={(event) => onOpen(id, event.currentTarget)}>
+                <strong>{title}</strong> · <EventTime schedule={schedule} showDate />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : events.length > 0
+        ? <TicketRail events={events} onOpen={(event, button) => onOpen(event.id, button)} />
+        : <p className="inset-section discover-empty">暂无已报名的活动</p>}
     </section>
   )
 }

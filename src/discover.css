@@ -528,3 +528,27 @@ body:has(.discover-detail[open]) { overflow: hidden; }
   .discover-picker { padding-inline: 6px; }
   .discover-detail-body { padding-inline: 12px; }
 }
+
+.discover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.discover-heading-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--blue);
+  background: #edf1fb;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}

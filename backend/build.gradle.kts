@@ -13,3 +13,4 @@ dependencies {
 
 application { mainClass.set("tuantuan.ServerKt") }
 kotlin { jvmToolchain(21) }
+tasks.processResources { from("../src/events.json") }
