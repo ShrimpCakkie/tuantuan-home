@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
+import { useAppSettings } from "./app-settings.js"
 import { assetUrl, EventTime } from "./components.jsx"
 import { DetailDialog } from "./detail-dialog.jsx"
 import { EventTags, FavoriteButton, seatLabel } from "./event-card.jsx"
@@ -50,18 +51,21 @@ function EventComments({ comments, onComment }) {
 }
 
 export function DiscoverDetail({
-  event, saved, registered, status, remaining, comments, onClose, onFavorite, onRegistration, onComment,
+  event, saved, registered, status, remaining, comments, onClose, onFavorite, onRegistration, onComment, onFeedback, onAccommodation, feedback, signedIn,
 }) {
   const keep = useRef(null)
   const register = useRef(null)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [message, setMessage] = useState("")
+  const [feedbackSent, setFeedbackSent] = useState(false)
+  const [accommodationSent, setAccommodationSent] = useState(false)
 
   useLayoutEffect(() => {
     if (confirmCancel) keep.current.focus({ preventScroll: true })
   }, [confirmCancel])
 
   const { title, schedule, coverImage, venue, department, summary, description, creditNotes } = event
+  const { hearingAccess, captions, showAccommodationForm } = useAppSettings()
   const actionLabel = registered ? "取消报名" : remaining === 0 ? "已满" : status === "报名中" ? "报名" : status
   const canSignUp = status === "报名中" && remaining > 0
 
@@ -69,7 +73,7 @@ export function DiscoverDetail({
     if (onRegistration(isRegistered)) {
       setMessage(isRegistered ? "已报名（本地演示）" : "已取消报名")
     } else {
-      setMessage("当前报名状态已变化")
+      setMessage(signedIn ? "当前报名状态已变化" : "请先登录后报名")
     }
     setConfirmCancel(false)
     register.current.focus({ preventScroll: true })
@@ -104,7 +108,51 @@ export function DiscoverDetail({
               <p>{creditNotes}</p>
             </section>
           )}
+          {(hearingAccess || captions) && (
+            <section>
+              <h3>听障参与信息</h3>
+              <p>字幕：{event.accessibility?.captions || "主办方未提供信息"}</p>
+              <p>文字资料：{event.accessibility?.transcript || "主办方未提供信息"}</p>
+            </section>
+          )}
+          {showAccommodationForm && registered && onAccommodation && (
+            <details>
+              <summary>申请参与便利措施</summary>
+              <form className="management-form" onSubmit={(submit) => {
+                submit.preventDefault()
+                const form = submit.currentTarget
+                const body = String(new FormData(form).get("support")).trim()
+                if (!body) return
+                onAccommodation(body)
+                form.reset()
+                setAccommodationSent(true)
+              }}>
+                <label>所需支持<textarea name="support" rows={2} maxLength={400} required /></label>
+                <button type="submit" className="discover-primary">提交便利措施申请</button>
+                {accommodationSent && <p role="status">申请已加入活动反馈记录。</p>}
+              </form>
+            </details>
+          )}
           <EventComments comments={comments} onComment={onComment} />
+          {onFeedback && (
+            <details className="management-disclosure">
+              <summary>活动反馈</summary>
+              <form className="management-form" onSubmit={(event) => {
+                event.preventDefault()
+                const form = event.currentTarget
+                const body = new FormData(form).get("feedback").trim()
+                if (!body) return
+                onFeedback(body)
+                form.reset()
+                setFeedbackSent(true)
+              }}>
+                <label>给社团管理者留言<textarea name="feedback" rows={3} required maxLength={500} /></label>
+                <button type="submit" className="discover-primary">提交活动反馈</button>
+              </form>
+              {feedbackSent && <p role="status">已发送给社团管理者。</p>}
+              {feedback.map((record) => <p key={record.id}>{record.body} · {record.status}{record.decision && ` · ${record.decision}`}</p>)}
+            </details>
+          )}
         </div>
       </div>
 

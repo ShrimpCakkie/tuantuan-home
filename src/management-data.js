@@ -16,7 +16,7 @@ const accountDetails = {
   admin: { campus: "", affiliation: "网站管理" },
 }
 
-export function managementAccounts(profiles) {
+export function managementAccounts(profiles, overrides = []) {
   const accounts = Object.entries(profileAccounts).map(([role, { username }]) => ({
     id: role,
     schoolId: username,
@@ -35,7 +35,7 @@ export function managementAccounts(profiles) {
     affiliation: "独立复审（演示）",
     roles: ["reviewer"],
     active: false,
-  }]
+  }].map((account) => ({ ...account, ...overrides.find(({ id }) => id === account.id) }))
 }
 
 export const messageAudiences = {
@@ -311,22 +311,23 @@ const reviewNotices = [
   },
 ]
 
-export function managementNotices(role) {
-  return [...siteMessages.filter((message) => message.active), ...reviewNotices]
-    .filter(({ audiences }) => audiences.includes("all") || audiences.includes(role))
+export function managementNotices(role, messages = siteMessages) {
+  return [...messages.filter((message) => message.active), ...reviewNotices]
+    .filter(({ audiences }) => audiences.includes("all") || audiences.includes(role) || (role === "organizer" && audiences.includes("student")))
     .sort((left, right) => right.at.localeCompare(left.at))
 }
 
-export function exportEventPreviews(discoverEvents, now = Date.now()) {
+export function exportEventPreviews(discoverEvents, now = Date.now(), assessments = reviewEvents) {
   const discoverRows = discoverEvents.map((event) => ({
     event, reviewState: reviewLabels.approved, activityState: eventStatus(event, now),
   }))
-  const reviewRows = reviewEvents.filter(({ status }) => status !== "draft").map((event) => ({
+  const publishedIds = new Set(discoverEvents.map(({ id }) => id))
+  const reviewRows = assessments.filter(({ id, status }) => !publishedIds.has(id) && status !== "draft").map((event) => ({
     event, reviewState: reviewLabels[event.status],
     activityState: event.status === "approved" ? eventStatus(event, now) : "未公开",
   }))
   return [...discoverRows, ...reviewRows].sort((left, right) =>
-    right.event.schedule.startsAt.localeCompare(left.event.schedule.startsAt))
+    (right.event.schedule.startsAt ?? "").localeCompare(left.event.schedule.startsAt ?? ""))
 }
 
 const dateTime = new Intl.DateTimeFormat("zh-CN", {
@@ -335,6 +336,12 @@ const dateTime = new Intl.DateTimeFormat("zh-CN", {
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 })
 
-export function managementDateTime(value) {
-  return value ? dateTime.format(new Date(value)) : "未指定"
+const dateTime12 = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric", month: "numeric", day: "numeric",
+  hour: "numeric", minute: "2-digit", hour12: true,
+})
+
+export function managementDateTime(value, format) {
+  return value ? (format === "12h" ? dateTime12 : dateTime).format(new Date(value)) : "未指定"
 }

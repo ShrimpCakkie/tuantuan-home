@@ -1,0 +1,73 @@
+.campus-login {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: clamp(72px, 11dvh, 132px) 8% 48px;
+  background: #aec5d8 center / cover no-repeat;
+  color: #152127;
+}
+
+.campus-login-card {
+  width: min(100%, 470px);
+  padding: clamp(16px, 5vw, 32px);
+  border: 1px solid #ffffffd9;
+  border-radius: 24px;
+  background: #eaf2f4a8;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 14px 40px #12374a24;
+}
+.campus-login-brand { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 22px; }
+.campus-login-brand strong { font: 750 clamp(16px, 4vw, 25px)/1.25 `KaiTi`, serif; }
+.campus-login-brand small { display: block; font-size: 0.5625rem; }
+.campus-login-brand h1 { font: 800 clamp(20px, 5vw, 30px)/1.2 var(--ui-font); }
+.campus-login form { display: grid; gap: 11px; }
+.campus-login form > * {
+  min-width: 0;
+  min-height: 47px;
+  padding: 9px 15px;
+  border: 1px solid #52626a;
+  border-radius: 999px;
+  background: white;
+  color: #111b20;
+  font: inherit;
+}
+.campus-login button { cursor: pointer; }
+.campus-login form button { font-weight: 750; }
+.campus-login form .campus-login-primary { border-color: transparent; background: #087aa6; color: white; }
+.campus-login-links { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; }
+.campus-login-links button, .campus-login-demo {
+  border: 0;
+  background: transparent;
+  padding: 7px 0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.campus-login-demo { display: block; margin-inline: auto; }
+.campus-login-back {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fffddd;
+  color: inherit;
+}
+.campus-login-message { margin-top: 8px; font-size: 0.8125rem; line-height: 1.55; }
+.campus-login-accounts { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.campus-login-accounts button {
+  width: 100%; padding: 8px 10px; border: 0; border-radius: 8px;
+  background: #fff; color: inherit; text-align: left; font: inherit; font-size: 0.8125rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 5px;
+}
+
+.app-shell--login { padding-block-end: 0; }
+.profile-account-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react"
 import { useId, useState } from "react"
+import { useAppSettings } from "./app-settings.js"
 import { assetUrl } from "./components.jsx"
 import { DetailDialog } from "./detail-dialog.jsx"
 import { managementDateTime } from "./management-data.js"
@@ -52,7 +53,8 @@ export function DetailFacts({ entries }) {
 }
 
 export function ManagementTime({ value }) {
-  return value ? <time dateTime={value}>{managementDateTime(value)}</time> : "未指定"
+  const { timeFormat } = useAppSettings()
+  return value ? <time dateTime={value}>{managementDateTime(value, timeFormat)}</time> : "未指定"
 }
 
 export function FeedbackDetails({ record, assigneeName }) {
@@ -74,11 +76,14 @@ export function FeedbackDetails({ record, assigneeName }) {
   )
 }
 
-export function PreviewForm({ children }) {
-  return <form className="management-form" onSubmit={(event) => event.preventDefault()}>{children}</form>
+export function PreviewForm({ children, onSave }) {
+  return <form className="management-form" onSubmit={(event) => {
+    event.preventDefault()
+    if (onSave) onSave(new FormData(event.currentTarget), event.nativeEvent.submitter?.value, event.currentTarget)
+  }}>{children}</form>
 }
 
-export function PreviewChoices({ legend, options, initial, exclusive }) {
+export function PreviewChoices({ legend, options, initial, exclusive, name = "choices" }) {
   const [choices, setChoices] = useState(initial)
   function changeChoice(value, checked) {
     if (!checked) {
@@ -97,7 +102,7 @@ export function PreviewChoices({ legend, options, initial, exclusive }) {
         {Object.entries(options).map(([value, label]) => (
           <label className="management-check" key={value}>
             <input
-              type="checkbox"
+              type="checkbox" name={name} value={value}
               checked={choices.includes(value)}
               onChange={(event) => changeChoice(value, event.target.checked)}
             />

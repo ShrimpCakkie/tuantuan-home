@@ -14,7 +14,7 @@ export function useDetailSelection() {
     const previous = returnTo.current
     setDetail(null)
     window.requestAnimationFrame(() => {
-      if (previous?.button.isConnected) {
+      if (previous?.button?.isConnected) {
         window.scrollTo(0, previous.scrollTop)
         previous.button.focus({ preventScroll: true })
       }

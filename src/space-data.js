@@ -127,11 +127,11 @@ export function shiftMonth(month, offset) {
   return first.toISOString().slice(0, 7)
 }
 
-export function calendarDays(month) {
+export function calendarDays(month, weekStart = "monday") {
   const first = `${month}-01`
   const last = shiftedDay(`${shiftMonth(month, 1)}-01`, -1)
   const count = Number(last.slice(-2))
-  const leading = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7
+  const leading = (new Date(`${first}T00:00:00Z`).getUTCDay() + (weekStart === "sunday" ? 0 : 6)) % 7
   const slots = Math.ceil((leading + count) / 7) * 7
   return Array.from({ length: slots }, (_, index) => {
     const day = index - leading + 1

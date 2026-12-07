@@ -29,7 +29,7 @@
   color: var(--ink);
   background: transparent;
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .discover-search input::placeholder { color: var(--secondary); }
@@ -112,7 +112,7 @@
 
 .discover-picker > span {
   grid-column: 1;
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   line-height: 1.3;
   color: var(--secondary);
 }
@@ -126,7 +126,7 @@
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
   text-align: start;
   text-overflow: ellipsis;
@@ -164,7 +164,7 @@
 
 .discover-filter-summary p {
   color: var(--secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -175,7 +175,7 @@
   border: 0;
   background: transparent;
   color: var(--blue);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -199,7 +199,7 @@
   display: grid;
   min-width: 0;
   gap: 5px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
 }
 
@@ -215,7 +215,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .discover-date-input input { min-height: 40px; }
@@ -235,7 +235,7 @@
 .discover-period legend {
   margin-block-end: 5px;
   padding: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
 }
 
@@ -245,7 +245,7 @@
   border-radius: 8px;
   color: var(--secondary);
   background: white;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
@@ -271,7 +271,7 @@
   padding: 6px 11px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
   line-height: 1.3;
   cursor: pointer;
@@ -339,7 +339,7 @@
   align-items: center;
   gap: 6px;
   color: #174595;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 750;
   line-height: 1.4;
 }
@@ -358,7 +358,7 @@
   border-radius: 12px;
   background: white;
   color: var(--secondary);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
 }
 
@@ -424,7 +424,7 @@ body:has(.discover-detail[open]) { overflow: hidden; }
   gap: 7px;
   margin-block: 12px 15px;
   color: var(--secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .discover-facts div {
@@ -441,7 +441,7 @@ body:has(.discover-detail[open]) { overflow: hidden; }
 
 .discover-detail-body p {
   margin-block-start: 5px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -458,7 +458,7 @@ body:has(.discover-detail[open]) { overflow: hidden; }
   margin-block-start: 10px;
 }
 
-.discover-comments form label { color: var(--secondary); font-size: 13px; font-weight: 750; }
+.discover-comments form label { color: var(--secondary); font-size: 0.8125rem; font-weight: 750; }
 .discover-comments form button { justify-self: end; }
 .discover-comment-list { color: var(--secondary); }
 .discover-comment-list .discover-comment { padding: 7px 9px; border-radius: 8px; background: var(--surface); }
@@ -476,7 +476,7 @@ body:has(.discover-detail[open]) { overflow: hidden; }
 
 .discover-detail-footer > strong {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -495,7 +495,7 @@ body:has(.discover-detail[open]) { overflow: hidden; }
 .discover-registration-message {
   grid-column: 1 / -1;
   color: #174595;
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
 }
 
@@ -506,7 +506,7 @@ body:has(.discover-detail[open]) { overflow: hidden; }
   padding: 9px 12px;
   border-block-start: 1px solid var(--line);
   background: var(--surface);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .discover-cancel-registration > div {
@@ -527,4 +527,28 @@ body:has(.discover-detail[open]) { overflow: hidden; }
 @media (max-width: 350px) {
   .discover-picker { padding-inline: 6px; }
   .discover-detail-body { padding-inline: 12px; }
+}
+
+.discover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.discover-heading-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--blue);
+  background: #edf1fb;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
 }

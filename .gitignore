@@ -1,3 +1,7 @@
 node_modules/
 dist/
+backend/.demo-data/
+backend/.gradle/
+backend/.kotlin/
+backend/build/
 .DS_Store

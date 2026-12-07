@@ -70,7 +70,7 @@ export function EventCard({ event, remaining = remainingSeats(event), saved, sta
         <div className="popular-meta">
           <p className="popular-meta-row">
             <Clock size={14} strokeWidth={1.8} aria-hidden="true" />
-            <span><EventTime schedule={schedule} showDate /></span>
+            <span>{schedule.startsAt ? <EventTime schedule={schedule} showDate /> : "日期待填写"}</span>
           </p>
           <p className="popular-meta-row">
             <MapPin size={14} strokeWidth={1.8} aria-hidden="true" />
